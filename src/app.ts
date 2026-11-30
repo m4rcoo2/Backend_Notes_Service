@@ -3,6 +3,7 @@
  * così route ed errori possono essere verificati tramite injection nei test.
  */
 import Fastify, { type FastifyInstance } from "fastify";
+import { page } from "./ui/page.js";
 import notesRoutes from "./routes/notes.js";
 import { NoteNotFoundError } from "./services/notes.js";
 
@@ -15,6 +16,8 @@ function isBadRequestError(error: unknown): error is { statusCode: 400; message:
 
 export function buildApp(): FastifyInstance {
   const app = Fastify({ logger: false });
+
+  app.get("/", async (_request, reply) => reply.type("text/html; charset=utf-8").send(page));
 
   // Health check: non usa il database, quindi non crea né legge note.
   app.get("/health", async () => ({ status: "ok" }));

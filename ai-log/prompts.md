@@ -652,6 +652,31 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
   l'episodio è stato classificato come rallentamento transitorio di avvio, non
   come regressione dell'API, e registrato come `B10` in `SPEC.md`.
 
+### Fase — Interfaccia web (issue #2, idea A, implementazione 1)
+
+**Obiettivo**
+
+> Permettere a una persona non tecnica di cercare, filtrare, creare, modificare
+> ed eliminare note da browser, anche da telefono, senza installare nulla.
+
+**Output rilevante**
+
+- Pagina unica servita su `GET /` (`src/ui/page.ts`), HTML/CSS/JS inline, senza dipendenze.
+- Partenza dal prototipo dell'idea A, riscritto: testo delle note inserito con
+  `textContent` (il prototipo usava `innerHTML`, rischio XSS), modifica dei campi,
+  stato `ARCHIVED` nel filtro, riapertura, conferma prima di eliminare, stili mobile.
+
+**Decisioni**
+
+- Idea A scelta dall'utente con `/pick A`; nessuna dipendenza nuova.
+- Aggiornati `SPEC.md` (§C e §I) e `README.md`.
+- Aggiunto `tests/ui-safety.test.ts`; i test esistenti non sono stati modificati.
+
+**Verifiche**
+
+- `npm run build` ok; `npm test`: 21/21 verdi (19 del Piano + 2 di sicurezza).
+- Nessun linter configurato nel progetto. Nessuna verifica in browser reale.
+
 ### Issue #3 — Export CSV delle note
 
 **Richiesta**
@@ -680,3 +705,17 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - `npm run build`, `npm test` : build ok, 16/16 test verdi (2 file).
+
+## Issue #2 — fix review: merge con main
+
+**Richiesta**
+
+> Risolvere il conflitto della PR #7 con `main` (`src/app.ts`, `ai-log/prompts.md`) tenendo `GET /`, `/health` ed export.
+
+**Decisioni applicate**
+
+- Merge di `origin/main`: in `src/app.ts` restano sia `GET /` (pagina) sia `GET /health`; in `ai-log/prompts.md` restano le voci di entrambi i lati.
+
+**Verifiche**
+
+- `npm run build` ok; `npm test`: 28/28 test verdi (5 file), inclusi export, health, ui e ui-safety.
