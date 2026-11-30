@@ -119,6 +119,10 @@ npm run build
 npm start
 ```
 
+### Interfaccia web
+
+Aprendo `http://127.0.0.1:3000/` da un browser (anche da telefono, se `HOST`/`PORT` lo consentono) si usa una pagina unica, servita dallo stesso server, senza build né dipendenze esterne. Permette di cercare, filtrare per stato (anche `ARCHIVED`), creare, modificare titolo e testo, cambiare stato ed eliminare note. Usa solo le API esistenti (`GET/POST/PATCH/DELETE /notes`); il codice è in `src/ui/page.ts`. Il testo delle note è inserito nel DOM solo come testo, mai come HTML.
+
 Il servizio non implementa autenticazione. Non impostare `HOST=0.0.0.0` né esporre il servizio fuori dalla rete locale senza prima introdurre le protezioni necessarie.
 
 ## Test
@@ -345,6 +349,7 @@ Come descritto nel file AGENTS.md, Codex ha programmato seguendo task revisionat
 - Non esistono autenticazione, autorizzazione o proprietà della nota: chi raggiunge il servizio può leggere e modificare tutte le note.
 - SQLite è appropriato per un MVP locale, non per più istanze concorrenti o alta disponibilità.
 - L'elenco non offre paginazione, ordinamento esplicito né limite dei risultati.
+- L'interfaccia web è minima: nessun filtro per tipo/priorità, nessun aggiornamento automatico tra più utenti; i test ne verificano il contenuto, non il comportamento in un browser reale.
 - Non sono presenti audit log, soft delete, allegati, notifiche, health check, Docker o specifica OpenAPI.
 - Non sono previste policy di conservazione, backup o ripristino del database.
 

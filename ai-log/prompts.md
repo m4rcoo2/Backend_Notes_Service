@@ -651,3 +651,23 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
   Il controllo manuale di `prisma migrate deploy` ha richiesto 1,45 secondi:
   l'episodio è stato classificato come rallentamento transitorio di avvio, non
   come regressione dell'API, e registrato come `B10` in `SPEC.md`.
+
+### Prompt — Interfaccia web (issue #2, idea A, implementazione 2)
+
+**Prompt**
+
+> Implementare l'idea A scelta con `/pick A`: pagina unica su `GET /`, senza dipendenze.
+
+**Output rilevante**
+
+- `src/ui/page.ts` con CSS/JS inline; `GET /` in `src/app.ts`; ricerca, filtro per stato (incluso `ARCHIVED`), creazione, modifica di titolo/testo, cambio stato, eliminazione.
+- Testo delle note nel DOM solo via `textContent`/`value` (nessun `innerHTML`).
+- `SPEC.md` §C e README aggiornati; nuovo `tests/ui-safety.test.ts`.
+
+**Scartato**
+
+- Prototipo dell'idea A: usava `innerHTML` con il titolo (rischio XSS) e non permetteva modifica del testo.
+
+**Verifiche**
+
+- Test esistenti non modificati; risultati di build e test nella PR.

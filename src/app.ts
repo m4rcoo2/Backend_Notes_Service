@@ -5,6 +5,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import notesRoutes from "./routes/notes.js";
 import { NoteNotFoundError } from "./services/notes.js";
+import { page } from "./ui/page.js";
 
 function isBadRequestError(error: unknown): error is { statusCode: 400; message: string } {
   if (typeof error !== "object" || error === null) return false;
@@ -15,6 +16,8 @@ function isBadRequestError(error: unknown): error is { statusCode: 400; message:
 
 export function buildApp(): FastifyInstance {
   const app = Fastify({ logger: false });
+
+  app.get("/", async (_request, reply) => reply.type("text/html; charset=utf-8").send(page));
 
   app.register(notesRoutes, { prefix: "/notes" });
 

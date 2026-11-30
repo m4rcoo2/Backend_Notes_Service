@@ -7,7 +7,7 @@ MVP REST per note operative: CRUD, search, filters, SQLite persistence.
 ## §C Constraints
 
 - Stack: Node.js, TypeScript, Fastify, SQLite, Prisma ORM, Vitest.
-- Scope: no frontend, auth, pagination, sorting, soft delete, OpenAPI, Docker.
+- Scope: frontend minimo (pagina unica su `GET /`, senza build né dipendenze), no auth, pagination, sorting, soft delete, OpenAPI, Docker.
 - Modello: una sola risorsa `Note`; `context` testo, no tabella clienti.
 - `README.md` & `ai-log/prompts.md` coerenti con stato reale.
 - Commit source, migration, test, `.env.example`; ignore `.env` & SQLite locale.
