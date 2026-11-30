@@ -651,3 +651,18 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
   Il controllo manuale di `prisma migrate deploy` ha richiesto 1,45 secondi:
   l'episodio è stato classificato come rallentamento transitorio di avvio, non
   come regressione dell'API, e registrato come `B10` in `SPEC.md`.
+
+## Issue #4 — health check
+
+**Richiesta**
+
+> Un indirizzo GET fisso che risponda subito 200 quando il servizio è attivo, senza creare o modificare note.
+
+**Decisioni applicate**
+
+- Aggiunta `GET /health` in `src/app.ts` con risposta `200 {"status":"ok"}`, senza accesso al database.
+- Aggiornati README (tabella API, esempio `curl`) e `SPEC.md` (§I).
+
+**Verifiche**
+
+- `npm run build`, `npm test` (vedi esito nel commento della issue).
