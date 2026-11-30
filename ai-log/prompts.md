@@ -666,3 +666,17 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - `tests/notes-export.test.ts` (5 test del Piano, non modificati) e `tests/notes.test.ts` verdi; `npm run build` ok.
+## Issue #4 — health check
+
+**Richiesta**
+
+> Un indirizzo GET fisso che risponda subito 200 quando il servizio è attivo, senza creare o modificare note.
+
+**Decisioni applicate**
+
+- Aggiunta `GET /health` in `src/app.ts` con risposta `200 {"status":"ok"}`, senza accesso al database.
+- Aggiornati README (tabella API, esempio `curl`) e `SPEC.md` (§I).
+
+**Verifiche**
+
+- `npm run build`, `npm test` : build ok, 16/16 test verdi (2 file).

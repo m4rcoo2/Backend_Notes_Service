@@ -16,6 +16,9 @@ function isBadRequestError(error: unknown): error is { statusCode: 400; message:
 export function buildApp(): FastifyInstance {
   const app = Fastify({ logger: false });
 
+  // Health check: non usa il database, quindi non crea né legge note.
+  app.get("/health", async () => ({ status: "ok" }));
+
   app.register(notesRoutes, { prefix: "/notes" });
 
   app.setErrorHandler((error, _request, reply) => {

@@ -163,6 +163,7 @@ Base URL: `http://127.0.0.1:3000`. Le richieste con body devono inviare `Content
 | `GET` | `/notes/id` | `200` e nota richiesta | `400` ID vuoto; `404` assente |
 | `PATCH` | `/notes/id` | `200` e nota aggiornata | `400` ID o payload non validi; `404` assente |
 | `DELETE` | `/notes/id` | `204` senza body | `400` ID vuoto; `404` assente |
+| `GET` | `/health` | `200` e `{"status":"ok"}` | nessuno; non accede al database e non tocca le note |
 
 ### Payload delle note
 
@@ -321,6 +322,9 @@ curl "http://127.0.0.1:3000/notes/ID_RESTITUITO_DAL_POST"
 curl -X PATCH "http://127.0.0.1:3000/notes/ID_RESTITUITO_DAL_POST" -H 'Content-Type: application/json' --data '{"status":"IN_PROGRESS","priority":5}'
 
 curl -X DELETE "http://127.0.0.1:3000/notes/ID_RESTITUITO_DAL_POST"
+
+# Controllo di stato del servizio (non tocca le note)
+curl http://127.0.0.1:3000/health
 ```
 
 ## Scelte implementative
