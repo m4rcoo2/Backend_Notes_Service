@@ -665,4 +665,4 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 
 **Verifiche**
 
-- `npm run build`, `npm test` (vedi esito nel commento della issue).
+- `npm run build`, `npm test` : build ok, 16/16 test verdi (2 file).
