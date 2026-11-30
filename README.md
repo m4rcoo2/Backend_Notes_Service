@@ -137,6 +137,10 @@ Altrimenti, se gia buildato:
 npm test
 ```
 
+### Integrazione continua
+
+Il workflow GitHub Actions `.github/workflows/ci.yml` parte a ogni push su `main` e a ogni pull request. Su `ubuntu-latest` con Node.js 22 esegue `npm ci`, `npm run prisma:generate`, `npm run build` e `npm test`. Il job imposta `DATABASE_URL=file:./prisma/dev.db`, perché `prisma7.config.ts` la richiede anche per `prisma generate`; i test usano comunque `prisma/test.db`, creato dai test stessi. Non ci sono step di lint o typecheck separati, perché non esistono script dedicati.
+
 La suite usa `Fastify.inject`: le richieste vengono inviate direttamente all'applicazione Fastify, senza aprire una porta HTTP. Questo mantiene i test rapidi e concentrati sul contratto delle API. Prima dell'esecuzione Prisma applica le migration a `prisma/test.db`, un database separato da quello di sviluppo: ogni test può creare e rimuovere dati senza modificare le note locali.
 
 I quattordici test coprono il flusso principale e i principali confini del contratto:

@@ -651,3 +651,21 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
   Il controllo manuale di `prisma migrate deploy` ha richiesto 1,45 secondi:
   l'episodio è stato classificato come rallentamento transitorio di avvio, non
   come regressione dell'API, e registrato come `B10` in `SPEC.md`.
+
+### Task — GitHub Action per build e test
+
+**Richiesta**
+
+> Aggiungere un workflow GitHub Actions per build e test del servizio Node.
+
+**Output AI**
+
+- Creato `.github/workflows/ci.yml`: trigger su push a `main` e pull request, un job su `ubuntu-latest` con Node 22 e cache npm; step `npm ci`, `npm run prisma:generate`, `npm run build`, `npm test`.
+- Variabile `DATABASE_URL=file:./prisma/dev.db` a livello di job.
+- Aggiornata la sezione Test del README con la descrizione della CI.
+
+**Verifiche**
+
+- Senza `DATABASE_URL`, `prisma generate` fallisce (`prisma7.config.ts`): la variabile serve nel job.
+- Con la variabile: generate, build e 14 test passano in locale.
+- Nessuna modifica a codice applicativo, test, dipendenze o lockfile.
