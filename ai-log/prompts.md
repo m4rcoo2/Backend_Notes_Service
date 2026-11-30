@@ -651,3 +651,24 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
   Il controllo manuale di `prisma migrate deploy` ha richiesto 1,45 secondi:
   l'episodio è stato classificato come rallentamento transitorio di avvio, non
   come regressione dell'API, e registrato come `B10` in `SPEC.md`.
+
+## Issue #2 — interfaccia web (idea A, implementazione 3)
+
+**Richiesta**
+
+> Implementare l'idea A scelta con `/pick A`: pagina unica su `GET /`, senza
+> dipendenze, che usa le API esistenti; far passare `tests/ui.test.ts`.
+
+**Decisioni applicate**
+
+- Pagina in `src/ui/page.ts` con CSS/JS inline, servita da `GET /` in `src/app.ts`.
+- Rispetto al prototipo: testo delle note inserito solo con `textContent`/`value`
+  (niente `innerHTML`, rischio XSS segnalato dal critico), modifica di titolo,
+  testo e stato, filtro con `ARCHIVED`, creazione con autore, contesto e tipo.
+- Aggiornati `SPEC.md` (§C: rimosso "no frontend") e `README.md`.
+- Test esistenti non modificati; aggiunti due test in `tests/ui.test.ts`.
+
+**Verifiche**
+
+- `npm run build` e `npm test`: 21/21 test verdi (14 API + 7 UI).
+- Nessuna verifica nel browser reale: i test UI controllano il contenuto della pagina.

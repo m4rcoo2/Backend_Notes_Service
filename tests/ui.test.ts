@@ -48,3 +48,15 @@ describe("Interfaccia web", () => {
     expect(html).not.toMatch(/<(script|link)[^>]+(src|href)=["']https?:\/\//i);
   });
 });
+
+describe("Interfaccia web: sicurezza e completezza", () => {
+  it("non inserisce il testo delle note come HTML (nessun innerHTML)", () => {
+    expect(html).not.toMatch(/innerHTML/);
+    expect(html).toContain("textContent");
+  });
+
+  it("offre tutti gli stati, incluso ARCHIVED, e la modifica del testo", () => {
+    expect(html).toContain("ARCHIVED");
+    expect(html).toContain("Modifica");
+  });
+});

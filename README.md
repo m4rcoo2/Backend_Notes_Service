@@ -16,7 +16,7 @@ Per rendere una nota comprensibile anche a distanza di tempo, sono stati conside
 Il campo `context` è volutamente testo libero: può contenere il nome di un cliente, di una commessa, di un progetto o di un'attività. In questo modo la nota può essere collegata rapidamente al suo ambito senza introdurre una tabella clienti e API aggiuntive non richieste. Se il contesto dovesse diventare condiviso, validato o gestito come anagrafica, il modello potrà evolvere in una risorsa dedicata.
 
 ### Funzionalita inserite:
-L'MVP include creazione, elenco, dettaglio, modifica, eliminazione, ricerca testuale, filtri e persistenza. Restano fuori dal perimetro frontend, utenti, autenticazione, ruoli, paginazione, ordinamento configurabile, allegati e notifiche. Sono funzionalità plausibili in un prodotto reale, ma anticiparle avrebbe aumentato la complessità senza migliorare il flusso essenziale richiesto dalla challenge.
+L'MVP include creazione, elenco, dettaglio, modifica, eliminazione, ricerca testuale, filtri e persistenza. Include anche una semplice interfaccia web su `GET /` (vedi «Interfaccia web»). Restano fuori dal perimetro utenti, autenticazione, ruoli, paginazione, ordinamento configurabile, allegati e notifiche. Sono funzionalità plausibili in un prodotto reale, ma anticiparle avrebbe aumentato la complessità senza migliorare il flusso essenziale richiesto dalla challenge.
 
 ### Valutazioni implementative:
 Prima di un utilizzo in produzione sarebbe utile chiarire chi può leggere e modificare le note, se serve uno storico delle modifiche, quali siano volumi, tempi di conservazione e regole di backup, se clienti e progetti debbano provenire da un'anagrafica e come vadano ordinati i risultati. Le risposte a queste domande inciderebbero direttamente su modello dati, sicurezza e priorità di sviluppo.
@@ -139,7 +139,7 @@ npm test
 
 La suite usa `Fastify.inject`: le richieste vengono inviate direttamente all'applicazione Fastify, senza aprire una porta HTTP. Questo mantiene i test rapidi e concentrati sul contratto delle API. Prima dell'esecuzione Prisma applica le migration a `prisma/test.db`, un database separato da quello di sviluppo: ogni test può creare e rimuovere dati senza modificare le note locali.
 
-I quattordici test coprono il flusso principale e i principali confini del contratto:
+I quattordici test delle API (`tests/notes.test.ts`) coprono il flusso principale e i principali confini del contratto:
 
 - creazione valida, ID e timestamp generati dal server, dettaglio di una nota esistente e `priority` omessa;
 - creazione e aggiornamento parziale, conservazione dei campi non inviati e aggiornamento di `updatedAt`;
@@ -147,6 +147,8 @@ I quattordici test coprono il flusso principale e i principali confini del contr
 - ricerca in titolo e contenuto, filtri combinati e lista vuota quando non esistono risultati;
 - rifiuto di body, PATCH e filtri non validi, inclusi campi sconosciuti, enum errati, priorità fuori intervallo o di tipo errato e query string vuote;
 - normalizzazione degli spazi iniziali e finali, limiti minimi e massimi dei campi testuali e body JSON malformato.
+
+Altri sette test (`tests/ui.test.ts`) verificano che `GET /` risponda con una pagina HTML mobile-friendly, senza risorse esterne e senza `innerHTML`, che usi le API `/notes` con POST/PATCH/DELETE e che offra lo stato `ARCHIVED` e la modifica.
 
 La suite non mira alla copertura totale del codice: non simula errori interni di Prisma né concorrenza tra richieste, ma protegge i comportamenti richiesti e i punti in cui una regressione sarebbe più visibile per chi usa l'API.
 
@@ -231,6 +233,10 @@ Gli errori applicativi hanno `error` e `message`. Gli errori di validazione incl
 | `400` | Richiesta, ID o filtro non validi. |
 | `404` | Nota non trovata. |
 | `500` | Errore interno non previsto; i dettagli non vengono esposti. |
+
+### Interfaccia web
+
+`GET /` serve una pagina unica (HTML, CSS e JavaScript inline, nessuna dipendenza esterna né build) utilizzabile anche da telefono: aprendo `http://127.0.0.1:3000/` dal browser si possono cercare e filtrare per stato le note, crearle, modificarne titolo, testo e stato, chiuderle ed eliminarle. La pagina usa solo le API `/notes` descritte sopra; il testo delle note viene inserito nel DOM come testo (mai come HTML), quindi contenuti come `<script>` vengono mostrati e non eseguiti. `tests/ui.test.ts` verifica il contenuto della pagina, non il comportamento dei pulsanti in un browser reale.
 
 ## Esempi di richieste
 
@@ -344,6 +350,7 @@ Come descritto nel file AGENTS.md, Codex ha programmato seguendo task revisionat
 
 - Non esistono autenticazione, autorizzazione o proprietà della nota: chi raggiunge il servizio può leggere e modificare tutte le note.
 - SQLite è appropriato per un MVP locale, non per più istanze concorrenti o alta disponibilità.
+- L'interfaccia web è una pagina unica senza test nel browser: i test ne controllano solo il contenuto; non ha autenticazione e usa autore/contesto inseriti a mano.
 - L'elenco non offre paginazione, ordinamento esplicito né limite dei risultati.
 - Non sono presenti audit log, soft delete, allegati, notifiche, health check, Docker o specifica OpenAPI.
 - Non sono previste policy di conservazione, backup o ripristino del database.
