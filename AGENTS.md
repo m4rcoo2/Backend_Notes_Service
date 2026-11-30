@@ -74,11 +74,10 @@ Non inserire segreti, token, credenziali o contenuti personali nel log.
 
 ## Gestione dipendenze npm
 
-- Non eseguire autonomamente installazioni, rimozioni o aggiornamenti di pacchetti npm.
-- Quando una dipendenza è necessaria, indica allo sviluppatore il pacchetto,
-  il motivo e il comando npm esatto da eseguire.
+- eseguire autonomamente installazioni, rimozioni o aggiornamenti di pacchetti npm.
+
 - Dopo l'intervento dello sviluppatore, verifica versione, manifesto
-  `package.json`, lockfile e comandi di progetto interessati.
+`package.json`, lockfile e comandi di progetto interessati.
 
 ## Comunicazione
 
