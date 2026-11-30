@@ -20,6 +20,7 @@ MVP REST per note operative: CRUD, search, filters, SQLite persistence.
 - api: `GET /notes/:id` → `200 Note` | `404 {error,message}`.
 - api: `PATCH /notes/:id` + nonempty subset writable fields → `200 Note` | `400` | `404`.
 - api: `DELETE /notes/:id` → `204` | `404 {error,message}`.
+- api: `GET /health` → `200 {status:"ok"}`; no DB access, no notes touched.
 - env: `DATABASE_URL` ! set; SQLite Prisma URL.
 - cmd: `npm run dev`, `npm run build`, `npm test`, `npm run prisma:migrate`, `npm run prisma:deploy`, `npm run prisma:generate`.
 

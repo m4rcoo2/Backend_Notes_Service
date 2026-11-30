@@ -676,3 +676,46 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 
 - `npm run build` ok; `npm test`: 21/21 verdi (19 del Piano + 2 di sicurezza).
 - Nessun linter configurato nel progetto. Nessuna verifica in browser reale.
+
+### Issue #3 — Export CSV delle note
+
+**Richiesta**
+
+> Ottenere un file apribile in Excel con le note, senza copiarle a mano.
+> Risposte dell'utente: endpoint GET via API, tutte le note senza filtri, CSV con tutti i campi, virgola, intestazione.
+
+**Output rilevante**
+
+- Aggiunto `GET /notes/export` (`src/routes/notes.ts`) e `exportNotesCsv` (`src/services/notes.ts`), con escape CSV di virgole, virgolette e a capo.
+
+**Verifiche**
+
+- `tests/notes-export.test.ts` (5 test del Piano, non modificati) e `tests/notes.test.ts` verdi; `npm run build` ok.
+## Issue #4 — health check
+
+**Richiesta**
+
+> Un indirizzo GET fisso che risponda subito 200 quando il servizio è attivo, senza creare o modificare note.
+
+**Decisioni applicate**
+
+- Aggiunta `GET /health` in `src/app.ts` con risposta `200 {"status":"ok"}`, senza accesso al database.
+- Aggiornati README (tabella API, esempio `curl`) e `SPEC.md` (§I).
+
+**Verifiche**
+
+- `npm run build`, `npm test` : build ok, 16/16 test verdi (2 file).
+
+## Issue #2 — fix review: merge con main
+
+**Richiesta**
+
+> Risolvere il conflitto della PR #7 con `main` (`src/app.ts`, `ai-log/prompts.md`) tenendo `GET /`, `/health` ed export.
+
+**Decisioni applicate**
+
+- Merge di `origin/main`: in `src/app.ts` restano sia `GET /` (pagina) sia `GET /health`; in `ai-log/prompts.md` restano le voci di entrambi i lati.
+
+**Verifiche**
+
+- `npm run build` ok; `npm test`: 28/28 test verdi (5 file), inclusi export, health, ui e ui-safety.
