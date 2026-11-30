@@ -651,3 +651,28 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
   Il controllo manuale di `prisma migrate deploy` ha richiesto 1,45 secondi:
   l'episodio è stato classificato come rallentamento transitorio di avvio, non
   come regressione dell'API, e registrato come `B10` in `SPEC.md`.
+
+### Fase — Interfaccia web (issue #2, idea A, implementazione 1)
+
+**Obiettivo**
+
+> Permettere a una persona non tecnica di cercare, filtrare, creare, modificare
+> ed eliminare note da browser, anche da telefono, senza installare nulla.
+
+**Output rilevante**
+
+- Pagina unica servita su `GET /` (`src/ui/page.ts`), HTML/CSS/JS inline, senza dipendenze.
+- Partenza dal prototipo dell'idea A, riscritto: testo delle note inserito con
+  `textContent` (il prototipo usava `innerHTML`, rischio XSS), modifica dei campi,
+  stato `ARCHIVED` nel filtro, riapertura, conferma prima di eliminare, stili mobile.
+
+**Decisioni**
+
+- Idea A scelta dall'utente con `/pick A`; nessuna dipendenza nuova.
+- Aggiornati `SPEC.md` (§C e §I) e `README.md`.
+- Aggiunto `tests/ui-safety.test.ts`; i test esistenti non sono stati modificati.
+
+**Verifiche**
+
+- `npm run build` ok; `npm test`: 19/19 verdi prima di aggiungere i 2 test di sicurezza.
+- Nessun linter configurato nel progetto. Nessuna verifica in browser reale.

@@ -16,7 +16,7 @@ Per rendere una nota comprensibile anche a distanza di tempo, sono stati conside
 Il campo `context` è volutamente testo libero: può contenere il nome di un cliente, di una commessa, di un progetto o di un'attività. In questo modo la nota può essere collegata rapidamente al suo ambito senza introdurre una tabella clienti e API aggiuntive non richieste. Se il contesto dovesse diventare condiviso, validato o gestito come anagrafica, il modello potrà evolvere in una risorsa dedicata.
 
 ### Funzionalita inserite:
-L'MVP include creazione, elenco, dettaglio, modifica, eliminazione, ricerca testuale, filtri e persistenza. Restano fuori dal perimetro frontend, utenti, autenticazione, ruoli, paginazione, ordinamento configurabile, allegati e notifiche. Sono funzionalità plausibili in un prodotto reale, ma anticiparle avrebbe aumentato la complessità senza migliorare il flusso essenziale richiesto dalla challenge.
+L'MVP include creazione, elenco, dettaglio, modifica, eliminazione, ricerca testuale, filtri e persistenza. Include anche una pagina web minima (`GET /`) per usare le stesse API da browser, anche da telefono. Restano fuori dal perimetro utenti, autenticazione, ruoli, paginazione, ordinamento configurabile, allegati e notifiche. Sono funzionalità plausibili in un prodotto reale, ma anticiparle avrebbe aumentato la complessità senza migliorare il flusso essenziale richiesto dalla challenge.
 
 ### Valutazioni implementative:
 Prima di un utilizzo in produzione sarebbe utile chiarire chi può leggere e modificare le note, se serve uno storico delle modifiche, quali siano volumi, tempi di conservazione e regole di backup, se clienti e progetti debbano provenire da un'anagrafica e come vadano ordinati i risultati. Le risposte a queste domande inciderebbero direttamente su modello dati, sicurezza e priorità di sviluppo.
@@ -118,6 +118,10 @@ Il server è disponibile in `http://127.0.0.1:3000`, salvo configurazione divers
 npm run build
 npm start
 ```
+
+### Interfaccia web
+
+Con il server avviato, aprire `http://127.0.0.1:3000/` in un browser (anche da telefono, se raggiungibile in rete locale). La pagina permette di cercare nelle note, filtrarle per stato (aperta, in corso, chiusa, archiviata), creare una nota, modificarne i campi (stato compreso), chiuderla o riaprirla ed eliminarla (con conferma). Usa solo le API `/notes` esistenti: è un unico file HTML con CSS e JavaScript inline, senza dipendenze, build o risorse esterne. Il testo delle note è inserito con `textContent`, mai come HTML. Per le note create dalla pagina `author` e `context` si compilano nel modulo, perché l'API li richiede.
 
 Il servizio non implementa autenticazione. Non impostare `HOST=0.0.0.0` né esporre il servizio fuori dalla rete locale senza prima introdurre le protezioni necessarie.
 
@@ -232,6 +236,10 @@ Gli errori applicativi hanno `error` e `message`. Gli errori di validazione incl
 | `404` | Nota non trovata. |
 | `500` | Errore interno non previsto; i dettagli non vengono esposti. |
 
+### Interfaccia web — `GET /`
+
+Restituisce la pagina HTML (`200`, `text/html`) descritta in *Avvio del progetto*.
+
 ## Esempi di richieste
 
 Con il server avviato, la sequenza seguente mostra almeno una volta ogni operazione disponibile. Gli esempi usano la stessa nota: il suo identificativo viene salvato in `$noteId` dopo la creazione e riutilizzato per dettaglio, modifica ed eliminazione.
@@ -345,6 +353,7 @@ Come descritto nel file AGENTS.md, Codex ha programmato seguendo task revisionat
 - Non esistono autenticazione, autorizzazione o proprietà della nota: chi raggiunge il servizio può leggere e modificare tutte le note.
 - SQLite è appropriato per un MVP locale, non per più istanze concorrenti o alta disponibilità.
 - L'elenco non offre paginazione, ordinamento esplicito né limite dei risultati.
+- L'interfaccia web è una pagina unica senza autenticazione; i test ne verificano il contenuto (stringhe), non il comportamento in un browser reale, che resta una verifica manuale.
 - Non sono presenti audit log, soft delete, allegati, notifiche, health check, Docker o specifica OpenAPI.
 - Non sono previste policy di conservazione, backup o ripristino del database.
 
