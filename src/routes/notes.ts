@@ -12,6 +12,7 @@ import {
 import {
   createNote,
   deleteNote,
+  exportNotesCsv,
   getNoteById,
   listNotes,
   updateNote,
@@ -54,6 +55,15 @@ const notesRoutes: FastifyPluginAsync = async (app) => {
 
     const notes = await listNotes(result.data);
     return reply.status(200).send(notes);
+  });
+
+  app.get("/export", async (_request, reply) => {
+    const csv = await exportNotesCsv();
+    return reply
+      .status(200)
+      .header("Content-Type", "text/csv; charset=utf-8")
+      .header("Content-Disposition", 'attachment; filename="notes.csv"')
+      .send(csv);
   });
 
   app.get<{ Params: NoteParams }>("/:id", async (request, reply) => {
