@@ -159,6 +159,7 @@ Base URL: `http://127.0.0.1:3000`. Le richieste con body devono inviare `Content
 | --- | --- | --- | --- |
 | `POST` | `/notes` | `201` e nota creata | `400` payload non valido |
 | `GET` | `/notes` | `200` e lista di note | `400` filtri non validi |
+| `GET` | `/notes/export` | `200` e file CSV scaricabile (`notes.csv`) con tutte le note | nessuno |
 | `GET` | `/notes/id` | `200` e nota richiesta | `400` ID vuoto; `404` assente |
 | `PATCH` | `/notes/id` | `200` e nota aggiornata | `400` ID o payload non validi; `404` assente |
 | `DELETE` | `/notes/id` | `204` senza body | `400` ID vuoto; `404` assente |
@@ -272,6 +273,14 @@ Per ottenere tutte le note basta chiamare `http://127.0.0.1:3000/notes` senza qu
 Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes"
 ```
 
+### Esportare le note in CSV — `GET /notes/export`
+
+```powershell
+Invoke-WebRequest -Uri "http://127.0.0.1:3000/notes/export" -OutFile notes.csv
+```
+
+Con curl: `curl -o notes.csv http://127.0.0.1:3000/notes/export`. Il file contiene tutte le note (nessun filtro), con intestazione in prima riga, tutti i campi di `Note` separati da virgola; i testi con virgole, virgolette o a capo sono racchiusi tra virgolette. Senza note contiene solo l'intestazione.
+
 ### 3. Leggere una nota per ID — `GET /notes/:id`
 
 ```powershell
@@ -342,6 +351,7 @@ Come descritto nel file AGENTS.md, Codex ha programmato seguendo task revisionat
 
 ## Limiti noti
 
+- L'export CSV usa la virgola e UTF-8 senza BOM: Excel con separatore di sistema `;` (impostazioni italiane) può aprirlo in una sola colonna e richiedere l'importazione guidata dei dati.
 - Non esistono autenticazione, autorizzazione o proprietà della nota: chi raggiunge il servizio può leggere e modificare tutte le note.
 - SQLite è appropriato per un MVP locale, non per più istanze concorrenti o alta disponibilità.
 - L'elenco non offre paginazione, ordinamento esplicito né limite dei risultati.

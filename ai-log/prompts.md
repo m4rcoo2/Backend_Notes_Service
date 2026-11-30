@@ -651,3 +651,18 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
   Il controllo manuale di `prisma migrate deploy` ha richiesto 1,45 secondi:
   l'episodio è stato classificato come rallentamento transitorio di avvio, non
   come regressione dell'API, e registrato come `B10` in `SPEC.md`.
+
+### Issue #3 — Export CSV delle note
+
+**Richiesta**
+
+> Ottenere un file apribile in Excel con le note, senza copiarle a mano.
+> Risposte dell'utente: endpoint GET via API, tutte le note senza filtri, CSV con tutti i campi, virgola, intestazione.
+
+**Output rilevante**
+
+- Aggiunto `GET /notes/export` (`src/routes/notes.ts`) e `exportNotesCsv` (`src/services/notes.ts`), con escape CSV di virgole, virgolette e a capo.
+
+**Verifiche**
+
+- `tests/notes-export.test.ts` (5 test del Piano, non modificati) e `tests/notes.test.ts` verdi; `npm run build` ok.
