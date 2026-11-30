@@ -674,5 +674,5 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 
 **Verifiche**
 
-- `npm run build` ok; `npm test`: 19/19 verdi prima di aggiungere i 2 test di sicurezza.
+- `npm run build` ok; `npm test`: 21/21 verdi (19 del Piano + 2 di sicurezza).
 - Nessun linter configurato nel progetto. Nessuna verifica in browser reale.
