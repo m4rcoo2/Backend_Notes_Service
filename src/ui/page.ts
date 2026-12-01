@@ -111,13 +111,14 @@ async function load(){
   if(q.value.trim())p.set('q',q.value.trim());
   if($('fstatus').value)p.set('status',$('fstatus').value);
   p.set('page',page);
+  const prevPage=page;let ok=false;
   busy=true;renderPager();
   try{
     let data=await api('GET','/notes?'+p);
     const last=Math.max(1,Math.ceil(data.total/data.pageSize));
     if(data.items.length===0&&data.total>0&&page>last){page=last;p.set('page',page);data=await api('GET','/notes?'+p);}
-    notes=data.items;total=data.total;pageSize=data.pageSize;
-  }finally{busy=false;}
+    notes=data.items;total=data.total;pageSize=data.pageSize;ok=true;
+  }finally{busy=false;if(!ok){page=prevPage;renderPager();}}
   render();
 }
 function renderPager(){

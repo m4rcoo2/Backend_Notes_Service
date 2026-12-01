@@ -736,3 +736,7 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - Test scritti prima e visti rossi; poi `npm run build` ok e `npm test` 35/35 verdi (5 file). Prova manuale con 25 note: pagina 2 = 5 note, `total` 25. Usato `/opt/homebrew/bin/node` (nella shell `node` è Bun e i test Prisma falliscono). Screenshot della pagina non eseguiti in questo giro.
+
+**Correzione dopo la review (PR #11)**
+
+- Errore di caricamento nella pagina web: ora `load()` ripristina la pagina precedente e ridisegna sempre la barra, così i pulsanti tornano attivi e il conteggio resta coerente con la lista. Aggiunto un controllo in `tests/ui.test.ts`; `npm run build && npm test` 36/36 verdi.

@@ -45,6 +45,11 @@ describe("Interfaccia web", () => {
     expect(html).toContain("Successive");
   });
 
+  it("ripristina pagina e pulsanti se il caricamento fallisce", () => {
+    expect(html).toContain("prevPage");
+    expect(html).toMatch(/if\(!ok\)\{page=prevPage;renderPager\(\);\}/);
+  });
+
   it("permette di creare, modificare, cambiare stato ed eliminare (POST/PATCH/DELETE)", () => {
     expect(html).toMatch(/POST/);
     expect(html).toMatch(/PATCH|PUT/);
