@@ -16,7 +16,7 @@ MVP REST per note operative: CRUD, search, filters, SQLite persistence.
 
 - ui: `GET /` → `200 text/html` pagina unica che usa solo le API `/notes`.
 - api: `POST /notes` + JSON `{title,content,author,context,type,priority?,status}` → `201 Note`.
-- api: `GET /notes?q?&title?&content?&context?&type?&priority?&status?` → `200 Note[]`.
+- api: `GET /notes?q?&title?&content?&context?&type?&priority?&status?` → `200 Note[]`; without `status`, `ARCHIVED` notes are excluded.
 - api: `GET /notes/:id` → `200 Note` | `404 {error,message}`.
 - api: `PATCH /notes/:id` + nonempty subset writable fields → `200 Note` | `400` | `404`.
 - api: `DELETE /notes/:id` → `204` | `404 {error,message}`.

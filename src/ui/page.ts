@@ -34,6 +34,7 @@ ul{list-style:none;padding:0;margin:0}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .actions button{flex:1 1 90px}
 #msg{min-height:1.4em;color:var(--danger);margin-bottom:8px}
+#msg.info{color:var(--fg)}
 .empty{color:var(--muted);text-align:center;padding:16px}
 </style>
 </head>
@@ -43,7 +44,7 @@ ul{list-style:none;padding:0;margin:0}
 <div class="row">
   <input type="search" name="q" placeholder="Cerca nelle note" aria-label="Cerca nelle note">
   <select id="fstatus" aria-label="Filtra per stato">
-    <option value="">Tutti gli stati</option>
+    <option value="">Non archiviate</option>
     <option value="OPEN">Aperta</option>
     <option value="IN_PROGRESS">In corso</option>
     <option value="CLOSED">Chiusa</option>
@@ -92,7 +93,7 @@ async function api(method,url,body){
   if(!res.ok)throw new Error(data.message||'Errore');
   return data;
 }
-function say(text){$('msg').textContent=text||'';}
+function say(text,info){$('msg').textContent=text||'';$('msg').classList.toggle('info',!!info);}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function btn(label,cls,fn){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b;}
 async function run(fn){try{say('');await fn();}catch(e){say(e.message);}}
@@ -105,7 +106,7 @@ async function load(){
 }
 function render(){
   const list=$('list');list.replaceChildren();
-  if(!notes.length){list.append(el('li','Nessuna nota trovata.','empty'));return;}
+  if(!notes.length){list.append(el('li',$('fstatus').value==='ARCHIVED'?'Nessuna nota archiviata.':'Nessuna nota trovata. Le archiviate si vedono scegliendo «Archiviata» nel filtro stato.','empty'));return;}
   for(const n of notes){
     const li=el('li',undefined,'note');
     li.append(el('h2',n.title));
@@ -140,6 +141,7 @@ $('form').onsubmit=e=>{
     if(editingId)await api('PATCH','/notes/'+editingId,body);
     else await api('POST','/notes',body);
     reset();await load();
+    if(body.status==='ARCHIVED'&&$('fstatus').value!=='ARCHIVED')say('Nota archiviata. La trovi scegliendo «Archiviata» nel filtro stato.',true);
   });
 };
 q.oninput=()=>run(load);$('fstatus').onchange=()=>run(load);

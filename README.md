@@ -86,7 +86,7 @@ Il modello Prisma è in `prisma/schema.prisma`; la migration iniziale è version
 | `context` | Cliente, progetto, commessa o attività a cui si riferisce. |
 | `type` | `REQUEST`, `ISSUE`, `DECISION`, `TASK`, `FOLLOW_UP` oppure `INFO`. |
 | `priority` | Facoltativa; intero da 1 a 5. |
-| `status` | `OPEN`, `IN_PROGRESS`, `CLOSED` oppure `ARCHIVED`. |
+| `status` | `OPEN`, `IN_PROGRESS`, `CLOSED` oppure `ARCHIVED`. Senza `status`, `GET /notes` esclude le note `ARCHIVED`: per vederle usare `status=ARCHIVED`. |
 | `createdAt`, `updatedAt` | Timestamp generati e aggiornati dal server. |
 
 Dopo l'installazione, generare il client Prisma e applicare le migration:
@@ -121,7 +121,7 @@ npm start
 
 ### Interfaccia web
 
-Con il server avviato, aprire `http://127.0.0.1:3000/` in un browser (anche da telefono, se raggiungibile in rete locale). La pagina permette di cercare nelle note, filtrarle per stato (aperta, in corso, chiusa, archiviata), creare una nota, modificarne i campi (stato compreso), chiuderla o riaprirla ed eliminarla (con conferma). Usa solo le API `/notes` esistenti: è un unico file HTML con CSS e JavaScript inline, senza dipendenze, build o risorse esterne. Il testo delle note è inserito con `textContent`, mai come HTML. Per le note create dalla pagina `author` e `context` si compilano nel modulo, perché l'API li richiede.
+Con il server avviato, aprire `http://127.0.0.1:3000/` in un browser (anche da telefono, se raggiungibile in rete locale). La pagina permette di cercare nelle note, filtrarle per stato (di default «Non archiviate»; poi aperta, in corso, chiusa, archiviata), creare una nota, modificarne i campi (stato compreso), chiuderla o riaprirla ed eliminarla (con conferma). Usa solo le API `/notes` esistenti: è un unico file HTML con CSS e JavaScript inline, senza dipendenze, build o risorse esterne. Il testo delle note è inserito con `textContent`, mai come HTML. Per le note create dalla pagina `author` e `context` si compilano nel modulo, perché l'API li richiede.
 
 Il servizio non implementa autenticazione. Non impostare `HOST=0.0.0.0` né esporre il servizio fuori dalla rete locale senza prima introdurre le protezioni necessarie.
 
@@ -274,7 +274,7 @@ La risposta ha stato `201` e contiene la nota, compreso l'ID generato dal server
 Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes?q=login&context=Acme%20S.r.l.&status=OPEN"
 ```
 
-Questo `GET` cerca `login` in titolo o contenuto e lo combina con `context` e `status`. 
+Questo `GET` cerca `login` in titolo o contenuto e lo combina con `context` e `status`. Senza `status` le note `ARCHIVED` non sono incluse nell'elenco (si trovano con `status=ARCHIVED`).
 
 Per ottenere tutte le note basta chiamare `http://127.0.0.1:3000/notes` senza query string:
 
