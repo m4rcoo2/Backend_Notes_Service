@@ -223,6 +223,35 @@ describe("Notes API", () => {
     expect(empty.json()).toEqual([]);
   });
 
+  it("filtra per author, in AND con gli altri filtri", async () => {
+    const lucia = await createNote({ author: "Lucia Bianchi", status: "OPEN" });
+    await createNote({ author: "Lucia Bianchi", status: "CLOSED" });
+    await createNote({ author: "Marco Rossi", status: "OPEN" });
+
+    const byAuthor = await app.inject({ method: "GET", url: "/notes?author=Lucia%20Bianchi" });
+    expect(byAuthor.statusCode).toBe(200);
+    expect(byAuthor.json()).toHaveLength(2);
+    expect(byAuthor.json().every((n: { author: string }) => n.author === "Lucia Bianchi")).toBe(true);
+
+    const combined = await app.inject({ method: "GET", url: "/notes?author=Lucia%20Bianchi&status=OPEN" });
+    expect(combined.json()).toHaveLength(1);
+    expect(combined.json()[0]).toMatchObject({ id: lucia.id });
+
+    const none = await app.inject({ method: "GET", url: "/notes?author=Nessuno" });
+    expect(none.statusCode).toBe(200);
+    expect(none.json()).toEqual([]);
+  });
+
+  it("rifiuta author vuoto come errore di validazione", async () => {
+    for (const url of ["/notes?author=", "/notes?author=%20%20"]) {
+      const response = await app.inject({ method: "GET", url });
+      expect(response.statusCode).toBe(400);
+      const issue = response.json().issues[0];
+      expect(issue.field).toBe("author");
+      expect(issue.message).toBe("deve essere una stringa non vuota");
+    }
+  });
+
   it("rifiuta filtri non validi o sconosciuti", async () => {
     for (const url of ["/notes?q=", "/notes?priority=2.5", "/notes?type=OTHER", "/notes?status=DONE", "/notes?unknown=value"]) {
       const response = await app.inject({ method: "GET", url });

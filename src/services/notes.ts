@@ -29,6 +29,7 @@ export function listNotes(filters: ListNotesFilters): Promise<Note[]> {
   if (filters.title) where.title = { contains: filters.title };
   if (filters.content) where.content = { contains: filters.content };
   if (filters.context) where.context = filters.context;
+  if (filters.author) where.author = filters.author;
   if (filters.type) where.type = filters.type;
   if (filters.priority !== undefined) where.priority = filters.priority;
   if (filters.status) where.status = filters.status;

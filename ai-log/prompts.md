@@ -719,3 +719,18 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - `npm run build` ok; `npm test`: 28/28 test verdi (5 file), inclusi export, health, ui e ui-safety.
+
+## Issue #12 — filtro `author` su GET /notes
+
+**Richiesta**
+
+> Filtrare l'elenco per autore, in combinazione con gli altri filtri; autore vuoto = errore di validazione. README coerente.
+
+**Decisioni applicate**
+
+- `author` come `context`: corrispondenza esatta (distingue maiuscole/minuscole), stringa vuota o solo spazi → `400`. Ricerca parziale lasciata fuori perimetro.
+- Test scritti prima (rossi), poi `src/schemas/notes.ts` e `src/services/notes.ts`; aggiornato il README (tabella filtri, esempio, elenco test).
+
+**Verifiche**
+
+- `npm run build`, `npm test`: build ok, 30/30 test verdi (5 file), inclusi i 2 nuovi su `author`.
