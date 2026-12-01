@@ -141,4 +141,13 @@ describe("GET /notes/export", () => {
     expect(rows[0][header.indexOf("title")]).toBe("Titolo, con virgola");
     expect(rows[0][header.indexOf("content")]).toBe(content);
   });
+
+  it("l'export include anche le archiviate", async () => {
+    await createNote({ title: "Aperta" });
+    await createNote({ title: "Archiviata", status: "ARCHIVED" });
+
+    const response = await app.inject({ method: "GET", url: "/notes/export" });
+    const rows = parseCsv(response.body).slice(1).filter((r) => r.length > 1);
+    expect(rows.map((r) => r[1]).sort()).toEqual(["Aperta", "Archiviata"]);
+  });
 });

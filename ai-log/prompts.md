@@ -719,3 +719,20 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - `npm run build` ok; `npm test`: 28/28 test verdi (5 file), inclusi export, health, ui e ui-safety.
+
+## Issue #16 — note archiviate escluse dall'elenco
+
+**Richiesta**
+
+> Di base l'elenco mostra solo le note non archiviate; le archiviate restano trovabili con `status=ARCHIVED` e per id. Pagina web e README coerenti.
+
+**Decisioni applicate**
+
+- `listNotes`: senza `status` si applica `status != ARCHIVED`; `GET /notes/:id` ed export CSV invariati.
+- Pagina web: prima opzione del filtro stato "Non archiviate" (al posto di "Tutti gli stati").
+- Nessun parametro "mostra tutto" (fuori perimetro, dichiarato nei limiti noti del README).
+
+**Verifiche**
+
+- Test scritti prima: 3 rossi sul codice base (default, default con `q`, testo UI).
+- `npm run build` ok; `npm test`: 34/34 test verdi (5 file).

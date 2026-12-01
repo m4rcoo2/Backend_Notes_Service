@@ -43,7 +43,7 @@ ul{list-style:none;padding:0;margin:0}
 <div class="row">
   <input type="search" name="q" placeholder="Cerca nelle note" aria-label="Cerca nelle note">
   <select id="fstatus" aria-label="Filtra per stato">
-    <option value="">Tutti gli stati</option>
+    <option value="">Non archiviate</option>
     <option value="OPEN">Aperta</option>
     <option value="IN_PROGRESS">In corso</option>
     <option value="CLOSED">Chiusa</option>

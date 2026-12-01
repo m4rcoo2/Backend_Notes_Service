@@ -162,7 +162,7 @@ Base URL: `http://127.0.0.1:3000`. Le richieste con body devono inviare `Content
 | Metodo | Endpoint | Esito positivo | Errori gestiti |
 | --- | --- | --- | --- |
 | `POST` | `/notes` | `201` e nota creata | `400` payload non valido |
-| `GET` | `/notes` | `200` e lista di note | `400` filtri non validi |
+| `GET` | `/notes` | `200` e lista di note non archiviate (con `status=ARCHIVED`, quelle archiviate) | `400` filtri non validi |
 | `GET` | `/notes/export` | `200` e file CSV scaricabile (`notes.csv`) con tutte le note | nessuno |
 | `GET` | `/notes/id` | `200` e nota richiesta | `400` ID vuoto; `404` assente |
 | `PATCH` | `/notes/id` | `200` e nota aggiornata | `400` ID o payload non validi; `404` assente |
@@ -214,7 +214,9 @@ Una nota restituita dal server ha questa forma:
 | `context` | Corrispondenza esatta con il contesto. |
 | `type` | Tipo di nota supportato. |
 | `priority` | Intero da 1 a 5. |
-| `status` | Stato di nota supportato. |
+| `status` | Stato di nota supportato. Senza `status` l'elenco esclude le note `ARCHIVED`; per vederle usare `status=ARCHIVED`. |
+
+Le note `ARCHIVED` non compaiono nell'elenco di default, neanche con altri filtri (`q`, `context`, …), ma restano leggibili con `GET /notes/:id` e incluse in `GET /notes/export`.
 
 Un parametro sconosciuto, vuoto o fuori contratto restituisce `400`.
 
@@ -276,7 +278,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes?q=login&context=Acme%20S.r.l
 
 Questo `GET` cerca `login` in titolo o contenuto e lo combina con `context` e `status`. 
 
-Per ottenere tutte le note basta chiamare `http://127.0.0.1:3000/notes` senza query string:
+Per ottenere le note non archiviate (quelle su cui lavorare) basta chiamare `http://127.0.0.1:3000/notes` senza query string:
 
 ```powershell
 Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes"
@@ -366,6 +368,7 @@ Come descritto nel file AGENTS.md, Codex ha programmato seguendo task revisionat
 - L'export CSV usa la virgola e UTF-8 senza BOM: Excel con separatore di sistema `;` (impostazioni italiane) può aprirlo in una sola colonna e richiedere l'importazione guidata dei dati.
 - Non esistono autenticazione, autorizzazione o proprietà della nota: chi raggiunge il servizio può leggere e modificare tutte le note.
 - SQLite è appropriato per un MVP locale, non per più istanze concorrenti o alta disponibilità.
+- `GET /notes` non ha un'opzione per elencare in un'unica lista tutte le note, archiviate comprese: si usa `status=ARCHIVED` oppure l'export CSV. La pagina web ha il filtro "Non archiviate" (default) e "Archiviata".
 - L'elenco non offre paginazione, ordinamento esplicito né limite dei risultati.
 - L'interfaccia web è una pagina unica senza autenticazione; i test ne verificano il contenuto (stringhe), non il comportamento in un browser reale, che resta una verifica manuale.
 - Non sono presenti audit log, soft delete, allegati, notifiche, health check, Docker o specifica OpenAPI.

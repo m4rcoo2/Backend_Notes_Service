@@ -59,6 +59,42 @@ afterAll(async () => {
 });
 
 describe("Notes API", () => {
+  it("GET /notes esclude le archiviate di default", async () => {
+    await createNote({ title: "Aperta", status: "OPEN" });
+    await createNote({ title: "In corso", status: "IN_PROGRESS" });
+    await createNote({ title: "Chiusa", status: "CLOSED" });
+    await createNote({ title: "Archiviata", status: "ARCHIVED" });
+
+    const response = await app.inject({ method: "GET", url: "/notes" });
+    const titles = (response.json() as { title: string }[]).map((n) => n.title).sort();
+    expect(response.statusCode).toBe(200);
+    expect(titles).toEqual(["Aperta", "Chiusa", "In corso"]);
+  });
+
+  it("status=ARCHIVED restituisce solo le archiviate", async () => {
+    await createNote({ title: "Aperta", status: "OPEN" });
+    await createNote({ title: "Archiviata", status: "ARCHIVED" });
+
+    const response = await app.inject({ method: "GET", url: "/notes?status=ARCHIVED" });
+    expect((response.json() as { title: string }[]).map((n) => n.title)).toEqual(["Archiviata"]);
+  });
+
+  it("l'esclusione di default vale anche con q", async () => {
+    await createNote({ title: "Login aperto", status: "OPEN" });
+    await createNote({ title: "Login archiviato", status: "ARCHIVED" });
+
+    const response = await app.inject({ method: "GET", url: "/notes?q=Login" });
+    expect((response.json() as { title: string }[]).map((n) => n.title)).toEqual(["Login aperto"]);
+  });
+
+  it("una nota archiviata resta raggiungibile per id", async () => {
+    const archived = await createNote({ status: "ARCHIVED" });
+
+    const response = await app.inject({ method: "GET", url: `/notes/${archived.id}` });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ id: archived.id, status: "ARCHIVED" });
+  });
+
   it("crea una nota valida e assegna id e timestamp", async () => {
     const response = await app.inject({ method: "POST", url: "/notes", payload: validNote });
 
