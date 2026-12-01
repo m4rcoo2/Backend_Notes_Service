@@ -43,7 +43,7 @@ ul{list-style:none;padding:0;margin:0}
 <div class="row">
   <input type="search" name="q" placeholder="Cerca nelle note" aria-label="Cerca nelle note">
   <select id="fstatus" aria-label="Filtra per stato">
-    <option value="">Tutti gli stati</option>
+    <option value="">Non archiviate</option>
     <option value="OPEN">Aperta</option>
     <option value="IN_PROGRESS">In corso</option>
     <option value="CLOSED">Chiusa</option>
@@ -105,7 +105,7 @@ async function load(){
 }
 function render(){
   const list=$('list');list.replaceChildren();
-  if(!notes.length){list.append(el('li','Nessuna nota trovata.','empty'));return;}
+  if(!notes.length){list.append(el('li',$('fstatus').value==='ARCHIVED'?'Nessuna nota archiviata.':'Nessuna nota trovata. Le archiviate si vedono scegliendo «Archiviata» nel filtro stato.','empty'));return;}
   for(const n of notes){
     const li=el('li',undefined,'note');
     li.append(el('h2',n.title));
@@ -140,6 +140,7 @@ $('form').onsubmit=e=>{
     if(editingId)await api('PATCH','/notes/'+editingId,body);
     else await api('POST','/notes',body);
     reset();await load();
+    if(body.status==='ARCHIVED'&&$('fstatus').value!=='ARCHIVED')say('Nota archiviata. La trovi scegliendo «Archiviata» nel filtro stato.');
   });
 };
 q.oninput=()=>run(load);$('fstatus').onchange=()=>run(load);

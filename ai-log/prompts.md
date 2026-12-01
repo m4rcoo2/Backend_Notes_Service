@@ -719,3 +719,15 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - `npm run build` ok; `npm test`: 28/28 test verdi (5 file), inclusi export, health, ui e ui-safety.
+
+## Issue #18 — note archiviate escluse dall'elenco di default
+
+**Richiesta**
+
+> `GET /notes` e la pagina web mostrano anche le note `ARCHIVED`: di base devono essere escluse, ma restare ritrovabili.
+
+**Decisioni applicate**
+
+- `listNotes`: senza `status` si filtra `status != ARCHIVED`; `status=ARCHIVED` e gli altri stati invariati; `GET /notes/:id` ed export CSV invariati.
+- Pagina: voce predefinita «Non archiviate», testi di elenco vuoto e messaggio dopo archiviazione dal modulo come da Piano UX.
+- README e SPEC aggiornati.
