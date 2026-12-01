@@ -719,3 +719,18 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - `npm run build` ok; `npm test`: 28/28 test verdi (5 file), inclusi export, health, ui e ui-safety.
+
+## Issue #14 — filtro per autore
+
+**Richiesta**
+
+> `GET /notes?author=...` deve restituire solo le note di quell'autore (es. Lucia Bianchi), in AND con gli altri filtri.
+
+**Decisioni applicate**
+
+- `author` accettato in `validateListNotesFilters` (stringa non vuota, trim) e applicato in `listNotes` con corrispondenza esatta, come `context`; autore vuoto → `VALIDATION_ERROR` sul campo `author`.
+- Aggiunta la riga `author` alla tabella "Ricerca e filtri" del README.
+
+**Verifiche**
+
+- `npm run build` ok; `npm test`: 34/34 test verdi (6 file), inclusi i 6 di `tests/notes-author-filter.test.ts`.

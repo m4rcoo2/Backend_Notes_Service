@@ -211,6 +211,7 @@ Una nota restituita dal server ha questa forma:
 | `q` | Ricerca parziale in titolo o contenuto. |
 | `title` | Ricerca parziale nel solo titolo. |
 | `content` | Ricerca parziale nel solo contenuto. |
+| `author` | Corrispondenza esatta con l'autore (spazi iniziali e finali ignorati). |
 | `context` | Corrispondenza esatta con il contesto. |
 | `type` | Tipo di nota supportato. |
 | `priority` | Intero da 1 a 5. |
