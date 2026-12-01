@@ -733,4 +733,4 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 
 **Verifiche**
 
-- `npm run build`, `npm test`: vedi esito nella PR.
+- `npm run build` ok; `npm test`: 34/34 test verdi (6 file), inclusi i 6 di `tests/notes-author-filter.test.ts`.
