@@ -43,6 +43,12 @@ describe("Interfaccia web", () => {
     expect(html).toMatch(/DELETE/);
   });
 
+  it("il filtro stato parte da 'Non archiviate' e offre 'Archiviata'", () => {
+    expect(html).toMatch(/<option value="">Non archiviate<\/option>/);
+    expect(html).not.toContain("Tutti gli stati");
+    expect(html).toMatch(/<option value="ARCHIVED">Archiviata<\/option>/);
+  });
+
   it("non richiede dipendenze esterne (nessuno script o stile da CDN)", () => {
     expect(html).toMatch(/<html/i);
     expect(html).not.toMatch(/<(script|link)[^>]+(src|href)=["']https?:\/\//i);

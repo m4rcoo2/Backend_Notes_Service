@@ -31,7 +31,8 @@ export function listNotes(filters: ListNotesFilters): Promise<Note[]> {
   if (filters.context) where.context = filters.context;
   if (filters.type) where.type = filters.type;
   if (filters.priority !== undefined) where.priority = filters.priority;
-  if (filters.status) where.status = filters.status;
+  // Di default l'elenco nasconde le note archiviate; si ritrovano con status=ARCHIVED.
+  where.status = filters.status ?? { not: "ARCHIVED" };
 
   return prisma.note.findMany({ where });
 }
