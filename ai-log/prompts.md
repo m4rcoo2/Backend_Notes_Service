@@ -733,4 +733,4 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 
 **Verifiche**
 
-- `npm run build`, `npm test`: vedi risultato nel commento della issue.
+- `npm run build`, `npm test`: build ok, 30/30 test verdi (5 file), inclusi i 2 nuovi su `author`.
