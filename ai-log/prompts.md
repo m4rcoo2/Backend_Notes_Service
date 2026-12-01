@@ -735,3 +735,4 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - Test scritti prima: 3 rossi sul codice base (default, default con `q`, testo UI).
+- `npm run build` ok; `npm test`: 34/34 test verdi (5 file).
