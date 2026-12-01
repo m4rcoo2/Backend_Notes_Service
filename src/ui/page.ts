@@ -34,6 +34,7 @@ ul{list-style:none;padding:0;margin:0}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .actions button{flex:1 1 90px}
 #msg{min-height:1.4em;color:var(--danger);margin-bottom:8px}
+#msg.info{color:var(--fg)}
 .empty{color:var(--muted);text-align:center;padding:16px}
 </style>
 </head>
@@ -92,7 +93,7 @@ async function api(method,url,body){
   if(!res.ok)throw new Error(data.message||'Errore');
   return data;
 }
-function say(text){$('msg').textContent=text||'';}
+function say(text,info){$('msg').textContent=text||'';$('msg').classList.toggle('info',!!info);}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function btn(label,cls,fn){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b;}
 async function run(fn){try{say('');await fn();}catch(e){say(e.message);}}
@@ -140,7 +141,7 @@ $('form').onsubmit=e=>{
     if(editingId)await api('PATCH','/notes/'+editingId,body);
     else await api('POST','/notes',body);
     reset();await load();
-    if(body.status==='ARCHIVED'&&$('fstatus').value!=='ARCHIVED')say('Nota archiviata. La trovi scegliendo «Archiviata» nel filtro stato.');
+    if(body.status==='ARCHIVED'&&$('fstatus').value!=='ARCHIVED')say('Nota archiviata. La trovi scegliendo «Archiviata» nel filtro stato.',true);
   });
 };
 q.oninput=()=>run(load);$('fstatus').onchange=()=>run(load);
