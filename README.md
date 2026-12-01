@@ -148,7 +148,7 @@ I quattordici test coprono il flusso principale e i principali confini del contr
 - creazione valida, ID e timestamp generati dal server, dettaglio di una nota esistente e `priority` omessa;
 - creazione e aggiornamento parziale, conservazione dei campi non inviati e aggiornamento di `updatedAt`;
 - `404` per risorse inesistenti e per la lettura dopo un'eliminazione;
-- ricerca in titolo e contenuto, filtri combinati e lista vuota quando non esistono risultati;
+- ricerca in titolo e contenuto, filtro per `author` (anche combinato e con `author` vuoto rifiutato), filtri combinati e lista vuota quando non esistono risultati;
 - rifiuto di body, PATCH e filtri non validi, inclusi campi sconosciuti, enum errati, priorità fuori intervallo o di tipo errato e query string vuote;
 - normalizzazione degli spazi iniziali e finali, limiti minimi e massimi dei campi testuali e body JSON malformato.
 
@@ -212,6 +212,7 @@ Una nota restituita dal server ha questa forma:
 | `title` | Ricerca parziale nel solo titolo. |
 | `content` | Ricerca parziale nel solo contenuto. |
 | `context` | Corrispondenza esatta con il contesto. |
+| `author` | Corrispondenza esatta con l'autore (distingue maiuscole e minuscole). |
 | `type` | Tipo di nota supportato. |
 | `priority` | Intero da 1 a 5. |
 | `status` | Stato di nota supportato. |
@@ -274,7 +275,7 @@ La risposta ha stato `201` e contiene la nota, compreso l'ID generato dal server
 Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes?q=login&context=Acme%20S.r.l.&status=OPEN"
 ```
 
-Questo `GET` cerca `login` in titolo o contenuto e lo combina con `context` e `status`. 
+Questo `GET` cerca `login` in titolo o contenuto e lo combina con `context` e `status`. Per vedere solo le note di una persona si aggiunge `author`, per esempio `?author=Lucia%20Bianchi` (nome esatto, combinabile con gli altri filtri).
 
 Per ottenere tutte le note basta chiamare `http://127.0.0.1:3000/notes` senza query string:
 

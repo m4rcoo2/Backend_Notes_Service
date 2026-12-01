@@ -34,6 +34,7 @@ export interface ListNotesFilters {
   title?: string;
   content?: string;
   context?: string;
+  author?: string;
   type?: NoteTypeValue;
   priority?: number;
   status?: NoteStatusValue;
@@ -190,7 +191,7 @@ export function validateListNotesFilters(query: unknown): ValidationResult<ListN
   }
 
   const issues: ValidationIssue[] = [];
-  const supportedFilters = ["q", "title", "content", "context", "type", "priority", "status"];
+  const supportedFilters = ["q", "title", "content", "context", "author", "type", "priority", "status"];
   for (const key of Object.keys(query)) {
     if (!supportedFilters.includes(key)) {
       issues.push({ field: key, message: "filtro non supportato" });
@@ -198,7 +199,7 @@ export function validateListNotesFilters(query: unknown): ValidationResult<ListN
   }
 
   const filters: ListNotesFilters = {};
-  for (const field of ["q", "title", "content", "context"] as const) {
+  for (const field of ["q", "title", "content", "context", "author"] as const) {
     if (field in query) {
       const value = query[field];
       if (typeof value !== "string" || value.trim().length === 0) {
