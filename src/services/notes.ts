@@ -4,7 +4,12 @@
  */
 import { type Note, type Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-import type { CreateNoteInput, ListNotesFilters, UpdateNoteInput } from "../schemas/notes.js";
+import {
+  DEFAULT_PAGE_SIZE,
+  type CreateNoteInput,
+  type ListNotesFilters,
+  type UpdateNoteInput,
+} from "../schemas/notes.js";
 
 export class NoteNotFoundError extends Error {
   constructor(id: string) {
@@ -17,7 +22,14 @@ export function createNote(input: CreateNoteInput): Promise<Note> {
   return prisma.note.create({ data: input });
 }
 
-export function listNotes(filters: ListNotesFilters): Promise<Note[]> {
+export interface NotesPage {
+  items: Note[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export async function listNotes(filters: ListNotesFilters): Promise<NotesPage> {
   const where: Prisma.NoteWhereInput = {};
 
   if (filters.q) {
@@ -33,7 +45,21 @@ export function listNotes(filters: ListNotesFilters): Promise<Note[]> {
   if (filters.priority !== undefined) where.priority = filters.priority;
   if (filters.status) where.status = filters.status;
 
-  return prisma.note.findMany({ where });
+  const page = filters.page ?? 1;
+  const pageSize = filters.pageSize ?? DEFAULT_PAGE_SIZE;
+
+  // Più recenti prima; `id` rende stabile l'ordine a parità di data.
+  const [items, total] = await prisma.$transaction([
+    prisma.note.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.note.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize };
 }
 
 export async function getNoteById(id: string): Promise<Note> {

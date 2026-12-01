@@ -117,16 +117,16 @@ describe("Notes API", () => {
 
     const byQuery = await app.inject({ method: "GET", url: "/notes?q=login" });
     expect(byQuery.statusCode).toBe(200);
-    expect(byQuery.json()).toHaveLength(1);
-    expect(byQuery.json()[0]).toMatchObject({ id: matching.id });
+    expect(byQuery.json().items).toHaveLength(1);
+    expect(byQuery.json().items[0]).toMatchObject({ id: matching.id });
 
     const combined = await app.inject({
       method: "GET",
       url: "/notes?title=Accesso&content=Errore&context=Acme%20S.r.l.&type=ISSUE&priority=4&status=OPEN",
     });
     expect(combined.statusCode).toBe(200);
-    expect(combined.json()).toHaveLength(1);
-    expect(combined.json()[0]).toMatchObject({ id: matching.id });
+    expect(combined.json().items).toHaveLength(1);
+    expect(combined.json().items[0]).toMatchObject({ id: matching.id });
   });
 
   it("restituisce 404 per note inesistenti e dopo eliminazione", async () => {
@@ -203,7 +203,7 @@ describe("Notes API", () => {
 
     const q = await app.inject({ method: "GET", url: "/notes?q=Login" });
     expect(q.statusCode).toBe(200);
-    expect(q.json()).toEqual(
+    expect(q.json().items).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: titleMatch.id }),
         expect.objectContaining({ id: contentMatch.id }),
@@ -212,15 +212,15 @@ describe("Notes API", () => {
 
     const title = await app.inject({ method: "GET", url: "/notes?title=Login" });
     expect(title.statusCode).toBe(200);
-    expect(title.json()).toEqual([expect.objectContaining({ id: titleMatch.id })]);
+    expect(title.json().items).toEqual([expect.objectContaining({ id: titleMatch.id })]);
 
     const content = await app.inject({ method: "GET", url: "/notes?content=Login" });
     expect(content.statusCode).toBe(200);
-    expect(content.json()).toEqual([expect.objectContaining({ id: contentMatch.id })]);
+    expect(content.json().items).toEqual([expect.objectContaining({ id: contentMatch.id })]);
 
     const empty = await app.inject({ method: "GET", url: "/notes?q=missing" });
     expect(empty.statusCode).toBe(200);
-    expect(empty.json()).toEqual([]);
+    expect(empty.json()).toEqual({ items: [], total: 0, page: 1, pageSize: 20 });
   });
 
   it("rifiuta filtri non validi o sconosciuti", async () => {
@@ -356,5 +356,83 @@ describe("Notes API", () => {
       expect(response.statusCode).toBe(400);
       expect(response.json()).toMatchObject({ error: "VALIDATION_ERROR" });
     }
+  });
+
+  describe("ordine e paginazione di GET /notes", () => {
+    async function seed(count: number, overrides: Record<string, unknown> = {}) {
+      const base = new Date("2026-01-01T00:00:00.000Z").getTime();
+      for (let i = 0; i < count; i++) {
+        await prisma.note.create({
+          data: {
+            ...validNote,
+            title: `Nota ${i + 1}`,
+            ...overrides,
+            createdAt: new Date(base + i * 1000),
+          } as never,
+        });
+      }
+    }
+
+    it("ordina le note dalla più recente alla meno recente", async () => {
+      await seed(3);
+      const response = await app.inject({ method: "GET", url: "/notes" });
+      expect(response.statusCode).toBe(200);
+      expect(response.json().items.map((n: { title: string }) => n.title)).toEqual(["Nota 3", "Nota 2", "Nota 1"]);
+    });
+
+    it("restituisce la pagina richiesta con il totale delle note", async () => {
+      await seed(5);
+      const response = await app.inject({ method: "GET", url: "/notes?page=2&pageSize=2" });
+      expect(response.statusCode).toBe(200);
+      const body = response.json();
+      expect(body).toMatchObject({ total: 5, page: 2, pageSize: 2 });
+      expect(body.items.map((n: { title: string }) => n.title)).toEqual(["Nota 3", "Nota 2"]);
+    });
+
+    it("senza parametri restituisce la prima pagina da 20 note", async () => {
+      await seed(25);
+      const body = (await app.inject({ method: "GET", url: "/notes" })).json();
+      expect(body).toMatchObject({ total: 25, page: 1, pageSize: 20 });
+      expect(body.items).toHaveLength(20);
+      expect(body.items[0].title).toBe("Nota 25");
+    });
+
+    it("combina ricerca e filtri con la paginazione", async () => {
+      await seed(3, { status: "OPEN" });
+      await prisma.note.create({ data: { ...validNote, title: "Chiusa", status: "CLOSED" } as never });
+      const body = (await app.inject({ method: "GET", url: "/notes?status=OPEN&pageSize=2" })).json();
+      expect(body).toMatchObject({ total: 3, page: 1, pageSize: 2 });
+      expect(body.items.map((n: { title: string }) => n.title)).toEqual(["Nota 3", "Nota 2"]);
+      const search = (await app.inject({ method: "GET", url: "/notes?q=Chiusa&page=1" })).json();
+      expect(search).toMatchObject({ total: 1 });
+      expect(search.items).toHaveLength(1);
+    });
+
+    it("rifiuta page e pageSize non validi", async () => {
+      const cases: Array<[string, string]> = [
+        ["page=0", "page"],
+        ["page=1.5", "page"],
+        ["page=abc", "page"],
+        ["pageSize=0", "pageSize"],
+        ["pageSize=101", "pageSize"],
+        ["pageSize=x", "pageSize"],
+        ["page=99999999999999999999", "page"],
+      ];
+      for (const [query, field] of cases) {
+        const response = await app.inject({ method: "GET", url: `/notes?${query}` });
+        expect(response.statusCode, query).toBe(400);
+        const body = response.json();
+        expect(body.error).toBe("VALIDATION_ERROR");
+        expect(body.issues[0].field).toBe(field);
+        expect(body.issues[0].message).toMatch(/intero/);
+      }
+    });
+
+    it("una pagina oltre l'ultima restituisce una lista vuota", async () => {
+      await seed(3);
+      const response = await app.inject({ method: "GET", url: "/notes?page=9&pageSize=2" });
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({ items: [], total: 3, page: 9, pageSize: 2 });
+    });
   });
 });

@@ -719,3 +719,20 @@ comando esatto, quindi verificare l'esito dopo l'intervento manuale.
 **Verifiche**
 
 - `npm run build` ok; `npm test`: 28/28 test verdi (5 file), inclusi export, health, ui e ui-safety.
+
+## Issue #10 — ordine e paginazione di GET /notes
+
+**Richiesta**
+
+> «quando le note sono tante, GET /notes le restituisce tutte insieme e in un ordine che non si capisce: chi le consulta non riesce a trovare le più recenti né a sfogliarle»
+
+**Decisioni applicate**
+
+- Approvata l'opzione A del piano: risposta `{ items, total, page, pageSize }`.
+- Ordine fisso `createdAt` desc, poi `id` desc; `page` (≥1, default 1), `pageSize` (1–100, default 20); pagina oltre l'ultima → `200` con `items` vuoto; valori non validi → `400`.
+- Pagina web: conteggio e pulsanti Precedenti/Successive, ritorno a pagina 1 con ricerca, filtro o nuova nota.
+- Aggiornati README, `SPEC.md` (§C, §I, V13, T7). Export CSV invariato.
+
+**Verifiche**
+
+- Test scritti prima e visti rossi; poi `npm run build` ok e `npm test` 35/35 verdi (5 file). Prova manuale con 25 note: pagina 2 = 5 note, `total` 25. Usato `/opt/homebrew/bin/node` (nella shell `node` è Bun e i test Prisma falliscono). Screenshot della pagina non eseguiti in questo giro.

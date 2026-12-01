@@ -16,12 +16,12 @@ Per rendere una nota comprensibile anche a distanza di tempo, sono stati conside
 Il campo `context` è volutamente testo libero: può contenere il nome di un cliente, di una commessa, di un progetto o di un'attività. In questo modo la nota può essere collegata rapidamente al suo ambito senza introdurre una tabella clienti e API aggiuntive non richieste. Se il contesto dovesse diventare condiviso, validato o gestito come anagrafica, il modello potrà evolvere in una risorsa dedicata.
 
 ### Funzionalita inserite:
-L'MVP include creazione, elenco, dettaglio, modifica, eliminazione, ricerca testuale, filtri e persistenza. Include anche una pagina web minima (`GET /`) per usare le stesse API da browser, anche da telefono. Restano fuori dal perimetro utenti, autenticazione, ruoli, paginazione, ordinamento configurabile, allegati e notifiche. Sono funzionalità plausibili in un prodotto reale, ma anticiparle avrebbe aumentato la complessità senza migliorare il flusso essenziale richiesto dalla challenge.
+L'MVP include creazione, elenco, dettaglio, modifica, eliminazione, ricerca testuale, filtri e persistenza. Include anche una pagina web minima (`GET /`) per usare le stesse API da browser, anche da telefono. L'elenco ha un ordine fisso (più recenti prima) ed è paginato. Restano fuori dal perimetro utenti, autenticazione, ruoli, ordinamento configurabile, allegati e notifiche. Sono funzionalità plausibili in un prodotto reale, ma anticiparle avrebbe aumentato la complessità senza migliorare il flusso essenziale richiesto dalla challenge.
 
 ### Valutazioni implementative:
 Prima di un utilizzo in produzione sarebbe utile chiarire chi può leggere e modificare le note, se serve uno storico delle modifiche, quali siano volumi, tempi di conservazione e regole di backup, se clienti e progetti debbano provenire da un'anagrafica e come vadano ordinati i risultati. Le risposte a queste domande inciderebbero direttamente su modello dati, sicurezza e priorità di sviluppo.
 
-La consegna mantiene alcuni limiti intenzionali: SQLite è un database locale, non sono presenti controllo degli accessi né backup automatici e l'elenco non è paginato. Per un MVP sono compromessi ragionevoli; non sono invece caratteristiche adatte, senza ulteriori interventi, a un servizio esposto pubblicamente.
+La consegna mantiene alcuni limiti intenzionali: SQLite è un database locale, non sono presenti controllo degli accessi né backup automatici e l'ordinamento dell'elenco non è configurabile. Per un MVP sono compromessi ragionevoli; non sono invece caratteristiche adatte, senza ulteriori interventi, a un servizio esposto pubblicamente.
 
 ## Stack utilizzato
 
@@ -121,7 +121,7 @@ npm start
 
 ### Interfaccia web
 
-Con il server avviato, aprire `http://127.0.0.1:3000/` in un browser (anche da telefono, se raggiungibile in rete locale). La pagina permette di cercare nelle note, filtrarle per stato (aperta, in corso, chiusa, archiviata), creare una nota, modificarne i campi (stato compreso), chiuderla o riaprirla ed eliminarla (con conferma). Usa solo le API `/notes` esistenti: è un unico file HTML con CSS e JavaScript inline, senza dipendenze, build o risorse esterne. Il testo delle note è inserito con `textContent`, mai come HTML. Per le note create dalla pagina `author` e `context` si compilano nel modulo, perché l'API li richiede.
+Con il server avviato, aprire `http://127.0.0.1:3000/` in un browser (anche da telefono, se raggiungibile in rete locale). La pagina permette di cercare nelle note, filtrarle per stato (aperta, in corso, chiusa, archiviata), creare una nota, modificarne i campi (stato compreso), chiuderla o riaprirla ed eliminarla (con conferma). L'elenco mostra le note più recenti per prime, 20 per pagina; se sono più di 20 compaiono sotto la lista il conteggio (`Pagina 2 di 5 · 87 note`) e i pulsanti *Precedenti* / *Successive*. Cambiando ricerca o filtro si torna alla prima pagina. Usa solo le API `/notes` esistenti: è un unico file HTML con CSS e JavaScript inline, senza dipendenze, build o risorse esterne. Il testo delle note è inserito con `textContent`, mai come HTML. Per le note create dalla pagina `author` e `context` si compilano nel modulo, perché l'API li richiede.
 
 Il servizio non implementa autenticazione. Non impostare `HOST=0.0.0.0` né esporre il servizio fuori dalla rete locale senza prima introdurre le protezioni necessarie.
 
@@ -215,8 +215,25 @@ Una nota restituita dal server ha questa forma:
 | `type` | Tipo di nota supportato. |
 | `priority` | Intero da 1 a 5. |
 | `status` | Stato di nota supportato. |
+| `page` | Pagina richiesta: intero ≥ 1 (default `1`). |
+| `pageSize` | Note per pagina: intero da 1 a 100 (default `20`). |
 
-Un parametro sconosciuto, vuoto o fuori contratto restituisce `400`.
+**Ordine.** Le note sono sempre ordinate dalla più recente alla meno recente (`createdAt` decrescente; a parità di data, `id` decrescente). L'ordine non è configurabile.
+
+**Risposta.** `200` con un oggetto, non più un array:
+
+```json
+{
+  "items": [ { "id": "…", "title": "…", "…": "…" } ],
+  "total": 87,
+  "page": 2,
+  "pageSize": 20
+}
+```
+
+`total` è il numero di note che rispettano ricerca e filtri (non dell'intero archivio). Una pagina oltre l'ultima restituisce `200` con `items` vuoto e `total` corretto. Senza parametri si riceve la prima pagina da 20 note.
+
+Un parametro sconosciuto, vuoto o fuori contratto (anche `page` o `pageSize` non interi o fuori range) restituisce `400`.
 
 ### Errori
 
@@ -276,11 +293,21 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes?q=login&context=Acme%20S.r.l
 
 Questo `GET` cerca `login` in titolo o contenuto e lo combina con `context` e `status`. 
 
-Per ottenere tutte le note basta chiamare `http://127.0.0.1:3000/notes` senza query string:
+Chiamando `http://127.0.0.1:3000/notes` senza query string si ottiene la prima pagina (20 note, le più recenti per prime) insieme al totale:
 
 ```powershell
 Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes"
 ```
+
+Per passare alla pagina successiva, con 10 note per pagina:
+
+```powershell
+$r = Invoke-RestMethod -Uri "http://127.0.0.1:3000/notes?page=2&pageSize=10"
+$r.total   # note totali che rispettano i filtri
+$r.items   # note della pagina 2
+```
+
+Per scaricare tutte le note senza paginazione si usa l'export CSV (`GET /notes/export`).
 
 ### Esportare le note in CSV — `GET /notes/export`
 
@@ -345,7 +372,7 @@ curl http://127.0.0.1:3000/health
 
 - **Validazioni manuali, esplicite e proporzionate al dominio.** Non è stata aggiunta una libreria dedicata perché le regole richieste sono circoscritte e facilmente leggibili nel progetto: campi ammessi e obbligatori, stringhe non vuote con limiti di lunghezza, enum supportati, priorità intera fra 1 e 5, query parameter noti e `PATCH` non vuota. Le validazioni normalizzano anche gli spazi iniziali e finali prima della persistenza. La scelta non è soltanto di semplicità: mantiene visibili le regole dell'API e impedisce di salvare dati parziali o incoerenti. La revisione dei filtri `title` e `content`, inizialmente dichiarati ma non accettati dal validatore, ha inoltre confermato la necessità di verificare insieme documentazione, validazione, servizio e test.
 
-- **Ricerca utile senza anticipare requisiti di scala.** `q` cerca trasversalmente in titolo e contenuto, mentre i filtri mirati e quelli di classificazione si combinano con AND. Questa soluzione copre sia una ricerca rapida sia la consultazione di note appartenenti a uno specifico contesto, tipo, priorità o stato. Non sono stati introdotti paginazione, ordinamento configurabile o indici aggiuntivi perché mancano requisiti su volume e modalità di consultazione: sono miglioramenti appropriati quando l'uso reale dimostrerà che servono.
+- **Ricerca utile senza anticipare requisiti di scala.** `q` cerca trasversalmente in titolo e contenuto, mentre i filtri mirati e quelli di classificazione si combinano con AND. Questa soluzione copre sia una ricerca rapida sia la consultazione di note appartenenti a uno specifico contesto, tipo, priorità o stato. L'elenco ha un ordine fisso (più recenti prima, con `id` come spareggio) e una paginazione a `page`/`pageSize` con risposta `{ items, total, page, pageSize }`: l'oggetto rende il totale visibile a ogni client, a differenza di header dedicati. Il limite di 100 note per pagina evita risposte sproporzionate. Ordinamento configurabile e indici aggiuntivi restano fuori perché mancano requisiti su volume e modalità di consultazione.
 
 - **Database locale riproducibile, non un artefatto da trasferire.** Prisma descrive il modello e registra la sua evoluzione nelle migration versionate; chi clona il repository genera il client e applica le migration per ricreare il database SQLite locale. Durante la configurazione è stato inoltre allineato `DATABASE_URL` a `file:./prisma/dev.db`, così il percorso effettivo del database coincide con le regole Git che lo escludono: migration e configurazione restano consegnabili, mentre dati locali e file SQLite associati non vengono pubblicati.
 
@@ -366,7 +393,8 @@ Come descritto nel file AGENTS.md, Codex ha programmato seguendo task revisionat
 - L'export CSV usa la virgola e UTF-8 senza BOM: Excel con separatore di sistema `;` (impostazioni italiane) può aprirlo in una sola colonna e richiedere l'importazione guidata dei dati.
 - Non esistono autenticazione, autorizzazione o proprietà della nota: chi raggiunge il servizio può leggere e modificare tutte le note.
 - SQLite è appropriato per un MVP locale, non per più istanze concorrenti o alta disponibilità.
-- L'elenco non offre paginazione, ordinamento esplicito né limite dei risultati.
+- L'ordine dell'elenco è fisso (più recenti prima) e non configurabile; la paginazione è a offset, quindi con note create o eliminate mentre si sfoglia una nota può comparire due volte o essere saltata. Nessun indice dedicato su `createdAt`.
+- Chi leggeva `GET /notes` come array deve ora leggere `items`.
 - L'interfaccia web è una pagina unica senza autenticazione; i test ne verificano il contenuto (stringhe), non il comportamento in un browser reale, che resta una verifica manuale.
 - Non sono presenti audit log, soft delete, allegati, notifiche, health check, Docker o specifica OpenAPI.
 - Non sono previste policy di conservazione, backup o ripristino del database.
@@ -375,6 +403,6 @@ Come descritto nel file AGENTS.md, Codex ha programmato seguendo task revisionat
 
 - Introdurre identità, ruoli e autorizzazioni prima di esporre il servizio a utenti reali.
 - Definire insieme al cliente un'anagrafica di clienti e progetti se il testo libero del contesto non fosse più sufficiente.
-- Aggiungere paginazione, ordinamento e indici quando il volume dei dati lo richiederà.
+- Aggiungere ordinamento configurabile, paginazione a cursore e indici quando il volume dei dati lo richiederà.
 - Integrare audit trail, soft delete, backup, osservabilità e logging strutturato.
 - Valutare un database server per scenari multiutente e pubblicare una specifica OpenAPI quando servirà un'integrazione formale.
