@@ -37,6 +37,19 @@ describe("Interfaccia web", () => {
     expect(html).toMatch(/type=["']search["']|name=["']q["']/i);
   });
 
+  it("permette di sfogliare le note a pagine", () => {
+    expect(html).toContain("page");
+    expect(html).toContain("pageSize");
+    expect(html).toMatch(/aria-label=["']Paginazione note["']/);
+    expect(html).toContain("Precedenti");
+    expect(html).toContain("Successive");
+  });
+
+  it("ripristina pagina e pulsanti se il caricamento fallisce", () => {
+    expect(html).toContain("prevPage");
+    expect(html).toMatch(/if\(!ok\)\{page=prevPage;renderPager\(\);\}/);
+  });
+
   it("permette di creare, modificare, cambiare stato ed eliminare (POST/PATCH/DELETE)", () => {
     expect(html).toMatch(/POST/);
     expect(html).toMatch(/PATCH|PUT/);

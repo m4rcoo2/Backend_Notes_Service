@@ -53,8 +53,8 @@ const notesRoutes: FastifyPluginAsync = async (app) => {
     const result = validateListNotesFilters(request.query);
     if (!result.success) return sendValidationError(reply, result.issues);
 
-    const notes = await listNotes(result.data);
-    return reply.status(200).send(notes);
+    const notesPage = await listNotes(result.data);
+    return reply.status(200).send(notesPage);
   });
 
   app.get("/export", async (_request, reply) => {

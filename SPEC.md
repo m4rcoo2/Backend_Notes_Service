@@ -7,7 +7,7 @@ MVP REST per note operative: CRUD, search, filters, SQLite persistence.
 ## §C Constraints
 
 - Stack: Node.js, TypeScript, Fastify, SQLite, Prisma ORM, Vitest.
-- Scope: frontend solo come pagina unica servita su `GET /` (HTML/CSS/JS inline, nessuna dipendenza né build); no auth, pagination, sorting, soft delete, OpenAPI, Docker.
+- Scope: frontend solo come pagina unica servita su `GET /` (HTML/CSS/JS inline, nessuna dipendenza né build); no auth, sorting configurabile, soft delete, OpenAPI, Docker.
 - Modello: una sola risorsa `Note`; `context` testo, no tabella clienti.
 - `README.md` & `ai-log/prompts.md` coerenti con stato reale.
 - Commit source, migration, test, `.env.example`; ignore `.env` & SQLite locale.
@@ -16,7 +16,7 @@ MVP REST per note operative: CRUD, search, filters, SQLite persistence.
 
 - ui: `GET /` → `200 text/html` pagina unica che usa solo le API `/notes`.
 - api: `POST /notes` + JSON `{title,content,author,context,type,priority?,status}` → `201 Note`.
-- api: `GET /notes?q?&title?&content?&context?&type?&priority?&status?` → `200 Note[]`.
+- api: `GET /notes?q?&title?&content?&context?&type?&priority?&status?&page?&pageSize?` → `200 {items:Note[],total,page,pageSize}`; `page` ≥1 (default 1), `pageSize` 1..100 (default 20).
 - api: `GET /notes/:id` → `200 Note` | `404 {error,message}`.
 - api: `PATCH /notes/:id` + nonempty subset writable fields → `200 Note` | `400` | `404`.
 - api: `DELETE /notes/:id` → `204` | `404 {error,message}`.
@@ -42,6 +42,7 @@ MVP REST per note operative: CRUD, search, filters, SQLite persistence.
 - V10: ∀ T1 baseline → `npm run build` exits `0` before app modules exist.
 - V11: `DATABASE_URL` targets ignored `prisma/dev.db`; tracked migration applies on empty DB.
 - V12: Fastify error handler narrows unknown errors before accessing properties.
+- V13: list ordered `createdAt` desc then `id` desc; `total` counts notes matching filters; page past last → `200` empty `items`; invalid `page`/`pageSize` → `400`.
 
 ## §T Tasks
 |id|status|task|cites|
@@ -52,6 +53,7 @@ MVP REST per note operative: CRUD, search, filters, SQLite persistence.
 |T4|x|add Fastify app, routes, server & error mapping|V1,V2,V3,V4,V5,V6,V12,I.api|
 |T5|x|add API tests via Fastify inject|V1,V2,V3,V4,V5,V6|
 |T6|x|complete README & AI log; run checks|V7,V8,V9|
+|T7|x|order + paginate `GET /notes`, update web page, README, SPEC (issue #10)|V4,V13,I.api,I.ui|
 
 ## §B Bugs
 

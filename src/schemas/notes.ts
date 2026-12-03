@@ -29,6 +29,10 @@ export interface CreateNoteInput {
 
 export type UpdateNoteInput = Partial<CreateNoteInput>;
 
+export const DEFAULT_PAGE_SIZE = 20;
+export const MAX_PAGE_SIZE = 100;
+const MAX_PAGE = 1_000_000_000;
+
 export interface ListNotesFilters {
   q?: string;
   title?: string;
@@ -37,6 +41,8 @@ export interface ListNotesFilters {
   type?: NoteTypeValue;
   priority?: number;
   status?: NoteStatusValue;
+  page?: number;
+  pageSize?: number;
 }
 
 export interface ValidationIssue {
@@ -103,6 +109,22 @@ function parsePriority(value: unknown, issues: ValidationIssue[]): number | unde
   }
 
   return value;
+}
+
+function parseInteger(
+  value: unknown,
+  min: number,
+  max: number,
+  field: string,
+  message: string,
+  issues: ValidationIssue[],
+): number | undefined {
+  const parsed = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
+    issues.push({ field, message });
+    return undefined;
+  }
+  return parsed;
 }
 
 function parseType(value: unknown, issues: ValidationIssue[]): NoteTypeValue | undefined {
@@ -190,7 +212,7 @@ export function validateListNotesFilters(query: unknown): ValidationResult<ListN
   }
 
   const issues: ValidationIssue[] = [];
-  const supportedFilters = ["q", "title", "content", "context", "type", "priority", "status"];
+  const supportedFilters = ["q", "title", "content", "context", "type", "priority", "status", "page", "pageSize"];
   for (const key of Object.keys(query)) {
     if (!supportedFilters.includes(key)) {
       issues.push({ field: key, message: "filtro non supportato" });
@@ -221,6 +243,15 @@ export function validateListNotesFilters(query: unknown): ValidationResult<ListN
     const parsedPriority = typeof rawPriority === "string" ? Number(rawPriority) : rawPriority;
     const priority = parsePriority(parsedPriority, issues);
     if (priority !== undefined) filters.priority = priority;
+  }
+
+  if ("page" in query) {
+    const page = parseInteger(query.page, 1, MAX_PAGE, "page", "deve essere un intero maggiore o uguale a 1", issues);
+    if (page !== undefined) filters.page = page;
+  }
+  if ("pageSize" in query) {
+    const pageSize = parseInteger(query.pageSize, 1, MAX_PAGE_SIZE, "pageSize", `deve essere un intero tra 1 e ${MAX_PAGE_SIZE}`, issues);
+    if (pageSize !== undefined) filters.pageSize = pageSize;
   }
 
   return issues.length > 0 ? { success: false, issues } : { success: true, data: filters };

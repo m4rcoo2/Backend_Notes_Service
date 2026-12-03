@@ -35,6 +35,11 @@ ul{list-style:none;padding:0;margin:0}
 .actions button{flex:1 1 90px}
 #msg{min-height:1.4em;color:var(--danger);margin-bottom:8px}
 .empty{color:var(--muted);text-align:center;padding:16px}
+.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.pager[hidden]{display:none}
+.pager #count{flex:1 1 100%;color:var(--muted);font-size:.9rem}
+.pager button{flex:1 1 120px;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -79,12 +84,17 @@ ul{list-style:none;padding:0;margin:0}
   </div>
 </form>
 <ul id="list"></ul>
+<nav class="pager" id="pager" aria-label="Paginazione note" hidden>
+  <span id="count" aria-live="polite"></span>
+  <button type="button" id="prev" class="secondary">&lsaquo; Precedenti</button>
+  <button type="button" id="next" class="secondary">Successive &rsaquo;</button>
+</nav>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const q=document.querySelector('[name=q]');
 const STATUS={OPEN:'Aperta',IN_PROGRESS:'In corso',CLOSED:'Chiusa',ARCHIVED:'Archiviata'};
-let notes=[],editingId=null;
+let notes=[],editingId=null,page=1,total=0,pageSize=20,busy=false;
 async function api(method,url,body){
   const res=await fetch(url,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
   if(res.status===204)return null;
@@ -100,11 +110,30 @@ async function load(){
   const p=new URLSearchParams();
   if(q.value.trim())p.set('q',q.value.trim());
   if($('fstatus').value)p.set('status',$('fstatus').value);
-  notes=await api('GET','/notes'+(p.toString()?'?'+p:''));
+  p.set('page',page);
+  const prevPage=page;let ok=false;
+  busy=true;renderPager();
+  try{
+    let data=await api('GET','/notes?'+p);
+    const last=Math.max(1,Math.ceil(data.total/data.pageSize));
+    if(data.items.length===0&&data.total>0&&page>last){page=last;p.set('page',page);data=await api('GET','/notes?'+p);}
+    notes=data.items;total=data.total;pageSize=data.pageSize;ok=true;
+  }finally{busy=false;if(!ok){page=prevPage;renderPager();}}
   render();
 }
+function renderPager(){
+  const last=Math.max(1,Math.ceil(total/pageSize));
+  $('pager').hidden=total<=pageSize;
+  $('count').textContent=total<=pageSize?'':'Pagina '+page+' di '+last+' · '+total+' note';
+  $('prev').disabled=busy||page<=1;
+  $('next').disabled=busy||page>=last;
+}
+function goTo(n){page=n;run(load);}
+$('prev').onclick=()=>goTo(page-1);
+$('next').onclick=()=>goTo(page+1);
 function render(){
   const list=$('list');list.replaceChildren();
+  renderPager();
   if(!notes.length){list.append(el('li','Nessuna nota trovata.','empty'));return;}
   for(const n of notes){
     const li=el('li',undefined,'note');
@@ -137,12 +166,13 @@ $('form').onsubmit=e=>{
     const body={};
     for(const k of ['title','author','context','type','status','content'])body[k]=$(k).value;
     if($('priority').value)body.priority=Number($('priority').value);
-    if(editingId)await api('PATCH','/notes/'+editingId,body);
+    const wasEditing=!!editingId;
+    if(wasEditing)await api('PATCH','/notes/'+editingId,body);
     else await api('POST','/notes',body);
-    reset();await load();
+    reset();if(!wasEditing)page=1;await load();
   });
 };
-q.oninput=()=>run(load);$('fstatus').onchange=()=>run(load);
+q.oninput=()=>{page=1;run(load);};$('fstatus').onchange=()=>{page=1;run(load);};
 run(load);
 </script>
 </body>
